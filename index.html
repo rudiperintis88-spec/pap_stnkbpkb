@@ -780,12 +780,20 @@ function periksaFaktur(daftar){
     return {nama:(otr?'Off The Road ':'Periksa ')+'Faktur Asli',jenis:'faktur',kol:db.kol,rows:rows,alamat:db.alamat,per:db.per,polos:true};
   });
 }
+function mulai2021(L){
+  if(L.jenis!=='BPKB'&&L.jenis!=='STNK') return L;
+  var i=kolom(L.kol,L.jenis.toLowerCase()+'serahtanggal'); if(i<0) return L;
+  var baru={}; Object.keys(L).forEach(function(k){baru[k]=L[k]});
+  baru.rows=L.rows.filter(function(r){var m=String((r.asli||r)[i]||'').match(/^\s*\d{1,2}\/\d{1,2}\/(\d{4})/); return !!m&&+m[1]>=2021});
+  baru.nama=L.jenis+rentang(baru); /* rentang tahun di nama tab mengikuti data yang tersisa */
+  return baru;
+}
 function ekspor(jenis,semua,periksa,belum,faktur){
   if(SNAP.noExport) return;
   var daftar=kumpul(semua);
   if(!daftar.length||(semua&&daftar.some(function(l){return !l}))){alert('Data belum selesai dimuat, coba lagi sebentar.');return}
   var nama=(semua?'Tanda Terima ':daftar[0].nama+' ')+S.cab;
-  if(jenis==='xls'&&periksa) nama='Opname Tanda Terima BPKB dan STNK '+S.cab+periode(daftar)+' '+capWaktu(new Date()); /* akhiran = tanggal dan jam export (HHBBTT JJMM) */
+  if(jenis==='xls'&&periksa) nama='Opname Tanda Terima BPKB dan STNK '+S.cab+periode(daftar.map(mulai2021))+' '+capWaktu(new Date()); /* akhiran = tanggal dan jam export (HHBBTT JJMM) */
   if(jenis==='xls'&&faktur){
     var fa=periksaFaktur(daftar); if(!fa.length){alert('Data Database tidak tersedia untuk diexport.');return}
     saveBlob(buatBuku(fa),'Periksa Faktur Asli '+S.cab+' '+capWaktu(new Date())+'.xlsx');return}
@@ -798,6 +806,7 @@ function ekspor(jenis,semua,periksa,belum,faktur){
   if(jenis==='xls'){
     /* "Semua tab" = sama seperti tampilan dashboard; "Periksa" = hanya yang sudah serah + Note + Rekap */
     var isi=semua&&!periksa?daftar.map(function(l){var b={}; Object.keys(l).forEach(function(k){b[k]=l[k]}); b.polos=true; return b}):daftar.map(sudahSerah);
+    if(periksa) isi=isi.map(mulai2021);
     if(periksa&&isi.some(function(l){return l.jenis!=='db'})) { var rekap=isi.filter(function(l){return l.jenis==='BPKB'||l.jenis==='STNK'}).map(rekapData).filter(Boolean); isi.push({nama:'Rekap No Cetak',xml:rekapXml(daftar,isi,S.cab,daftar[0].alamat)}); isi=isi.concat(rekap) }
     if(periksa){
       var g=daftar.filter(function(l){return l.jenis!=='db'})[0];
@@ -1045,7 +1054,7 @@ function makeXlsx(specs){
   return zip(files);
 }
 function saveBlob(blob,name){
-  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='PAP '+name; document.body.appendChild(a); a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
 }
 
@@ -1741,12 +1750,20 @@ function periksaFaktur(daftar){
     return {nama:(otr?'Off The Road ':'Periksa ')+'Faktur Asli',jenis:'faktur',kol:db.kol,rows:rows,alamat:db.alamat,per:db.per,polos:true};
   });
 }
+function mulai2021(L){
+  if(L.jenis!=='BPKB'&&L.jenis!=='STNK') return L;
+  var i=kolom(L.kol,L.jenis.toLowerCase()+'serahtanggal'); if(i<0) return L;
+  var baru={}; Object.keys(L).forEach(function(k){baru[k]=L[k]});
+  baru.rows=L.rows.filter(function(r){var m=String((r.asli||r)[i]||'').match(/^\s*\d{1,2}\/\d{1,2}\/(\d{4})/); return !!m&&+m[1]>=2021});
+  baru.nama=L.jenis+rentang(baru); /* rentang tahun di nama tab mengikuti data yang tersisa */
+  return baru;
+}
 function ekspor(jenis,semua,periksa,belum,faktur){
   if(SNAP.noExport) return;
   var daftar=kumpul(semua);
   if(!daftar.length||(semua&&daftar.some(function(l){return !l}))){alert('Data belum selesai dimuat, coba lagi sebentar.');return}
   var nama=(semua?'Tanda Terima ':daftar[0].nama+' ')+S.cab;
-  if(jenis==='xls'&&periksa) nama='Opname Tanda Terima BPKB dan STNK '+S.cab+periode(daftar)+' '+capWaktu(new Date()); /* akhiran = tanggal dan jam export (HHBBTT JJMM) */
+  if(jenis==='xls'&&periksa) nama='Opname Tanda Terima BPKB dan STNK '+S.cab+periode(daftar.map(mulai2021))+' '+capWaktu(new Date()); /* akhiran = tanggal dan jam export (HHBBTT JJMM) */
   if(jenis==='xls'&&faktur){
     var fa=periksaFaktur(daftar); if(!fa.length){alert('Data Database tidak tersedia untuk diexport.');return}
     saveBlob(buatBuku(fa),'Periksa Faktur Asli '+S.cab+' '+capWaktu(new Date())+'.xlsx');return}
@@ -1759,6 +1776,7 @@ function ekspor(jenis,semua,periksa,belum,faktur){
   if(jenis==='xls'){
     /* "Semua tab" = sama seperti tampilan dashboard; "Periksa" = hanya yang sudah serah + Note + Rekap */
     var isi=semua&&!periksa?daftar.map(function(l){var b={}; Object.keys(l).forEach(function(k){b[k]=l[k]}); b.polos=true; return b}):daftar.map(sudahSerah);
+    if(periksa) isi=isi.map(mulai2021);
     if(periksa&&isi.some(function(l){return l.jenis!=='db'})) { var rekap=isi.filter(function(l){return l.jenis==='BPKB'||l.jenis==='STNK'}).map(rekapData).filter(Boolean); isi.push({nama:'Rekap No Cetak',xml:rekapXml(daftar,isi,S.cab,daftar[0].alamat)}); isi=isi.concat(rekap) }
     if(periksa){
       var g=daftar.filter(function(l){return l.jenis!=='db'})[0];
@@ -2006,7 +2024,7 @@ function makeXlsx(specs){
   return zip(files);
 }
 function saveBlob(blob,name){
-  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='PAP '+name; document.body.appendChild(a); a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},800);
 }
 
